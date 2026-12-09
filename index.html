@@ -772,7 +772,7 @@ function generateExcelTableInner() {
     rows.forEach(r => counts[r.mark]++);
 
     // 2. Uslublar: rang FAQAT foiz va mark kataklarida
-    const FONT = 'font-family:"Times New Roman",serif;';
+    const FONT = "font-family:'Times New Roman',serif;";
     const base = `${FONT}font-size:14pt;text-align:center;vertical-align:middle;border:.5pt solid #BFBFBF;`;
     const head = `${FONT}font-size:14pt;font-weight:bold;text-align:center;vertical-align:middle;background:#FFC000;border:.5pt solid #000;`;
     const blue = 'color:#0070C0;font-weight:bold;';
