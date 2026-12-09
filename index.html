@@ -732,6 +732,15 @@
 // (getBg va getMark funksiyalariga tegmang, ular shu yerda ishlatiladi).
 
 function generateExcelTable() {
+    try {
+        generateExcelTableInner();
+    } catch (e) {
+        alert('Xato: ' + e.message);
+        console.error(e);
+    }
+}
+
+function generateExcelTableInner() {
     const user = getCurrentUser() || { firstName: 'Ism', lastName: 'Familiya', school: "Umumta'lim maktabi" };
     const teacher = user.firstName + ' ' + user.lastName;
     const school = user.school || "Umumta'lim maktabi";
