@@ -872,6 +872,7 @@ function generateExcelTableInner() {
                 ? user.excelHistory.map(ex => `<div style="background:#06100b; border:1px solid #14532d; border-radius:12px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;"><div><b>${ex.title}</b><div style="font-size:12px; opacity:0.8;">${ex.studentsCount} o‘quvchi • ${ex.date}</div></div><a href="${ex.dataUri}" download="${ex.fileName}" class="btn-primary" style="text-decoration:none; padding:6px 12px; font-size:12px;">Yuklash</a></div>`).join('')
                 : 'Hozircha saqlangan Excel jadvallar yo‘q.';
         }
-    </script>
+    </script> 
+    <script src="merge.js"></script>
 </body>
 </html>
