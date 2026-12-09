@@ -779,7 +779,7 @@ function generateExcelTableInner() {
     const gcolor = { 5: '#548235', 4: '#0070C0', 3: '#FF0000', 2: '#FF0000' };
 
     // Sarlavha: formadagi ma'lumotlardan yig'iladi
-    const kind = (typeof excelType !== 'undefined' && excelType) ? excelType : '';
+    const kind = (typeof currentWorkType !== 'undefined' && excelType) ? excelType : '';
     const title = `${esc(school)} ${esc(sinf)} sinf o‘quvchilarining ${esc(fan)} fanidan ${esc(yil)} o‘quv yili ` +
         `${esc(chorak)} ${kind ? `<span style="color:#5B9BD5">${esc(kind)}</span> ` : ''}natijalari Fan o‘qituvchisi: ${esc(teacher)}`;
 
