@@ -728,101 +728,149 @@
             return 2;
         }
 
-        function generateExcelTable() {
-            const user = getCurrentUser() || { firstName: 'Ism', lastName: 'Familiya', school: "55-umumta'lim maktabi" };
-            const teacher = user.firstName + ' ' + user.lastName;
-            const school = user.school || "Umumta'lim maktabi";
-            const sinf = document.getElementById('exClass').value.trim();
-            const fan = document.getElementById('exSubject').value.trim();
-            const yil = document.getElementById('exYear').value.trim();
-            const chorak = document.getElementById('exTerm').value.trim();
-            const deputy = document.getElementById('exDeputy').value.trim();
+function generateExcelTable() {
+    const user = getCurrentUser() || { firstName: 'Ism', lastName: 'Familiya', school: "55-umumta'lim maktabi" };
+    const teacher = user.firstName + ' ' + user.lastName;
+    const school = user.school || "Umumta'lim maktabi";
+    const sinf = document.getElementById('exClass')?.value.trim() || '';
+    const fan = document.getElementById('exSubject')?.value.trim() || '';
+    const yil = document.getElementById('exYear')?.value.trim() || '';
+    const chorak = document.getElementById('exTerm')?.value.trim() || '';
+    const deputy = document.getElementById('exDeputy')?.value.trim() || '';
 
-            const maxTotal = excelTasks.reduce((a, b) => a + b.max, 0);
-            const cols = excelTasks.length + 5;
-            let tSums = new Array(excelTasks.length).fill(0), totSum = 0, pctSum = 0, markSum = 0;
-            let counts = { 5: 0, 4: 0, 3: 0, 2: 0 };
+    const maxTotal = excelTasks.reduce((a, b) => a + (Number(b.max) || 0), 0);
+    const cols = excelTasks.length + 5;
+    let tSums = new Array(excelTasks.length).fill(0), totSum = 0, pctSum = 0, markSum = 0;
+    let counts = { 5: 0, 4: 0, 3: 0, 2: 0 };
 
-            const rows = excelStudents.map((st, idx) => {
-                let sTot = 0;
-                const cells = excelTasks.map((t, ti) => {
-                    const v = Math.min(t.max, Math.max(0, parseFloat(st.scores[ti]) || 0));
-                    sTot += v; tSums[ti] += v;
-                    return `<td style="border:1px solid #333; padding:5px; text-align:center; background:${getBg((v / t.max) * 100)};">${v}</td>`;
-                }).join('');
-                const pct = Math.round((sTot / maxTotal) * 100);
-                const mark = getMark(pct);
-                const bg = getBg(pct);
-                totSum += sTot; pctSum += pct; markSum += mark; counts[mark]++;
-                return `<tr>
-                    <td style="border:1px solid #333; padding:5px; text-align:center;">${idx + 1}</td>
-                    <td style="border:1px solid #333; padding:5px 8px;">${st.name}</td>
-                    ${cells}
-                    <td style="border:1px solid #333; padding:5px; text-align:center; font-weight:bold; background:${bg};">${sTot}</td>
-                    <td style="border:1px solid #333; padding:5px; text-align:center; font-weight:bold; background:${bg};">${pct}%</td>
-                    <td style="border:1px solid #333; padding:5px; text-align:center; font-weight:bold; background:${bg};">${mark}</td>
-                </tr>`;
-            }).join('');
+    // 1. Har bir o'quvchi natijasini hisoblash
+    const rows = excelStudents.map((st) => {
+        let sTot = 0;
+        const cells = excelTasks.map((t, ti) => {
+            const v = Math.min(t.max, Math.max(0, parseFloat(st.scores[ti]) || 0));
+            sTot += v;
+            tSums[ti] += v;
+            return v;
+        });
+        const pct = maxTotal > 0 ? Math.round((sTot / maxTotal) * 100) : 0;
+        const mark = getMark(pct);
+        totSum += sTot;
+        pctSum += pct;
+        markSum += mark;
+        counts[mark] = (counts[mark] || 0) + 1;
 
-            const n = excelStudents.length || 1;
-            const avgCells = tSums.map(s => `<td style="border:1px solid #333; padding:5px; text-align:center; font-weight:bold;">${(s / n).toFixed(2)}</td>`).join('');
+        return { name: st.name || "O'quvchi", cells, sTot, pct, mark };
+    });
 
-            const tableHtml = `<table id="generatedResultTable" style="border-collapse:collapse; width:100%; font-family:Arial,sans-serif; font-size:13px; color:#111;">
-                <tr><th colspan="${cols}" style="border:1px solid #333; padding:10px; background:#e2e8f0; text-align:center;">${school} ${sinf} sinf o‘quvchilarining ${fan} fanidan ${yil} o‘quv yili ${chorak} natijalari | Fan o‘qituvchisi: ${teacher}</th></tr>
-                <tr style="background:#f1f5f9; font-weight:bold; text-align:center;">
-                    <th style="border:1px solid #333; padding:6px;">t/r</th>
-                    <th style="border:1px solid #333; padding:6px; text-align:left;">F.I.Sh.</th>
-                    ${excelTasks.map(t => `<th style="border:1px solid #333; padding:6px;">${t.name}</th>`).join('')}
-                    <th style="border:1px solid #333; padding:6px;">total</th>
-                    <th style="border:1px solid #333; padding:6px;">%</th>
-                    <th style="border:1px solid #333; padding:6px;">mark</th>
-                </tr>
-                <tr style="background:#f8fafc; font-weight:bold; text-align:center;">
-                    <td style="border:1px solid #333; padding:5px;"></td>
-                    <td style="border:1px solid #333; padding:5px; text-align:right;">Maksimal ball:</td>
-                    ${excelTasks.map(t => `<td style="border:1px solid #333; padding:5px;">${t.max}</td>`).join('')}
-                    <td style="border:1px solid #333; padding:5px;">${maxTotal}</td>
-                    <td style="border:1px solid #333; padding:5px;">100%</td>
-                    <td style="border:1px solid #333; padding:5px;">5</td>
-                </tr>
-                ${rows}
-                <tr style="background:#f1f5f9; font-weight:bold;">
-                    <td style="border:1px solid #333; padding:5px;"></td>
-                    <td style="border:1px solid #333; padding:5px;">O'rtacha:</td>
-                    ${avgCells}
-                    <td style="border:1px solid #333; padding:5px; text-align:center;">${(totSum / n).toFixed(2)}</td>
-                    <td style="border:1px solid #333; padding:5px; text-align:center;">${(pctSum / n).toFixed(1)}%</td>
-                    <td style="border:1px solid #333; padding:5px; text-align:center;">${(markSum / n).toFixed(2)}</td>
-                </tr>
-                <tr>
-                    <td colspan="2" style="border:1px solid #333; padding:6px; font-weight:bold;">Jami baholar:</td>
-                    <td colspan="${cols - 2}" style="border:1px solid #333; padding:6px;">
-                        <span style="background:#86efac; padding:2px 8px; font-weight:bold; margin-right:8px;">“5” — ${counts[5]} ta</span>
-                        <span style="background:#bbf7d0; padding:2px 8px; font-weight:bold; margin-right:8px;">“4” — ${counts[4]} ta</span>
-                        <span style="background:#fef08a; padding:2px 8px; font-weight:bold; margin-right:8px;">“3” — ${counts[3]} ta</span>
-                        <span style="background:#fecaca; padding:2px 8px; font-weight:bold;">“2” — ${counts[2]} ta</span>
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="${cols}" style="border:1px solid #333; padding:8px; font-weight:bold;">O‘.I.B.D.O‘ : ${deputy} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Fan o‘qituvchisi: ${teacher}</td>
-                </tr>
-            </table>`;
+    // 2. ENG BALAND BALLDAN pastga avtomatik saralash
+    rows.sort((a, b) => b.sTot - a.sTot);
 
-            document.getElementById('excelTableRender').innerHTML = tableHtml;
-            document.getElementById('excelPreviewCard').classList.remove('hidden');
+    const n = rows.length || 1;
+    const thStyle = 'background-color:#047857; color:#ffffff; font-weight:bold; border:1px solid #000000; padding:8px; text-align:center;';
+    const tdBase = 'border:1px solid #000000; padding:7px; text-align:center; color:#000000;';
 
-            const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"></head><body>${tableHtml}</body></html>`;
-            const uri = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(doc);
-            const link = document.getElementById('downloadExcelLink');
-            link.href = uri;
-            link.download = (sinf + '_' + fan + '_' + currentWorkType + '.xls').replace(/\s+/g, '_');
+    // 3. Excel ranglarni 100% tanishi uchun inline-style jadval yaratish
+    let html = `
+    <table border="1" style="border-collapse:collapse; width:100%; font-family:Arial, sans-serif; font-size:13px;">
+        <tr>
+            <td colspan="${cols}" style="background-color:#064e3b; color:#ffffff; font-weight:bold; font-size:15px; text-align:center; padding:10px; border:1px solid #000000;">
+                ${school} — ${currentWorkType} NATIJALARI TAHLILI
+            </td>
+        </tr>
+        <tr>
+            <td colspan="${cols}" style="background-color:#ecfdf5; color:#065f46; font-weight:bold; padding:7px; border:1px solid #000000;">
+                Sinf: ${sinf} | Fan: ${fan} | O'quv yili: ${yil} | Chorak: ${chorak} | O'qituvchi: ${teacher}
+            </td>
+        </tr>
+        <tr>
+            <th style="${thStyle}">№</th>
+            <th style="${thStyle}">O'quvchi F.I.Sh</th>`;
 
-            const email = getCurrentEmail(), users = getUsers();
-            if (email && users[email]) {
-                users[email].excelHistory.unshift({ date: new Date().toLocaleString('uz-UZ'), title: `${sinf} — ${fan} (${chorak})`, studentsCount: excelStudents.length, dataUri: uri, fileName: link.download });
-                saveUsers(users);
-            }
-        }
+    excelTasks.forEach(t => {
+        html += `<th style="${thStyle}">${t.name}<br>(max: ${t.max})</th>`;
+    });
+
+    html += `
+            <th style="${thStyle}">Jami<br>(${maxTotal})</th>
+            <th style="${thStyle}">Foiz (%)</th>
+            <th style="${thStyle}">Baho</th>
+        </tr>`;
+
+    // O'quvchilar qatorlari (saralangan holda)
+    rows.forEach((r, idx) => {
+        const bg = getBg(r.pct);
+        let rankBg = '#ffffff';
+        if (idx === 0) rankBg = '#fef08a';      // 1-o'rin
+        else if (idx === 1) rankBg = '#e2e8f0'; // 2-o'rin
+        else if (idx === 2) rankBg = '#fed7aa'; // 3-o'rin
+
+        html += `<tr>
+            <td style="${tdBase} background-color:${rankBg}; font-weight:bold;">${idx + 1}</td>
+            <td style="${tdBase} background-color:${rankBg}; text-align:left; font-weight:bold;">${r.name}</td>`;
+
+        r.cells.forEach(v => {
+            html += `<td style="${tdBase} background-color:#ffffff;">${v}</td>`;
+        });
+
+        html += `
+            <td style="${tdBase} background-color:#f1f5f9; font-weight:bold;">${r.sTot}</td>
+            <td style="${tdBase} background-color:${bg}; font-weight:bold;">${r.pct}%</td>
+            <td style="${tdBase} background-color:${bg}; font-weight:bold;">${r.mark}</td>
+        </tr>`;
+    });
+
+    // O'rtacha ko'rsatkichlar qatori
+    html += `<tr>
+        <td colspan="2" style="${tdBase} background-color:#e2e8f0; font-weight:bold; text-align:right;">O'rtacha ko'rsatkich:</td>`;
+    tSums.forEach(s => {
+        html += `<td style="${tdBase} background-color:#e2e8f0; font-weight:bold;">${(s / n).toFixed(1)}</td>`;
+    });
+    html += `
+        <td style="${tdBase} background-color:#e2e8f0; font-weight:bold;">${(totSum / n).toFixed(1)}</td>
+        <td style="${tdBase} background-color:#e2e8f0; font-weight:bold;">${Math.round(pctSum / n)}%</td>
+        <td style="${tdBase} background-color:#e2e8f0; font-weight:bold;">${(markSum / n).toFixed(1)}</td>
+    </tr>`;
+
+    // Baholar statistikasi va O'IBDO' imzosi
+    html += `<tr>
+        <td colspan="${cols}" style="${tdBase} background-color:#f8fafc; text-align:left; font-weight:bold;">
+            Baholar soni: "5" — ${counts[5]} ta | "4" — ${counts[4]} ta | "3" — ${counts[3]} ta | "2" — ${counts[2]} ta
+        </td>
+    </tr>`;
+
+    if (deputy) {
+        html += `<tr>
+            <td colspan="${cols}" style="${tdBase} background-color:#ffffff; text-align:left; font-weight:bold;">
+                O'IBDO': ${deputy} ________________________ (Imzo)
+            </td>
+        </tr>`;
+    }
+
+    html += `</table>`;
+
+    // Sahifada ko'rsatish
+    document.getElementById('excelTableRender').innerHTML = html;
+    document.getElementById('excelPreviewCard').classList.remove('hidden');
+
+    // Excel faylga ranglari bilan ulash
+    const fullExcel = `
+    <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org">
+    <head><meta charset="UTF-8"></head>
+    <body>${html}</body>
+    </html>`;
+
+    const blob = new Blob(['\ufeff', fullExcel], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.getElementById('downloadExcelLink');
+    link.href = url;
+    link.download = `${sinf || currentWorkType}_${fan || 'Natijalar'}.xls`;
+
+    // Tarixga saqlash funksiyasi mavjud bo'lsa ishga tushirish
+    if (typeof saveExcelToHistory === 'function') {
+        saveExcelToHistory(sinf, fan, html);
+    }
+}
+
 
         function copyExcelHtmlTable() {
             const t = document.getElementById('generatedResultTable');
