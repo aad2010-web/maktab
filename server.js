@@ -30,6 +30,14 @@ Matn: ${text}`;
     });
     return;
   }
+  if (req.method === 'GET' && req.url.split('?')[0] === '/merge.js') {
+    fs.readFile(path.join(__dirname, 'merge.js'), (err, js) => {
+      if (err) { res.writeHead(404); return res.end('Not found'); }
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+      res.end(js);
+    });
+    return;
+  }
 
   fs.readFile(path.join(__dirname, 'index.html'), (err, html) => {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
