@@ -779,7 +779,7 @@ function generateExcelTableInner() {
     const gcolor = { 5: '#548235', 4: '#0070C0', 3: '#FF0000', 2: '#FF0000' };
 
     // Sarlavha: formadagi ma'lumotlardan yig'iladi
-    const kind = (typeof excelType !== 'undefined' && excelType) ? excelType : '';
+    const kind = (typeof currentWorkType !== 'undefined' && excelType) ? excelType : '';
     const title = `${esc(school)} ${esc(sinf)} sinf o‘quvchilarining ${esc(fan)} fanidan ${esc(yil)} o‘quv yili ` +
         `${esc(chorak)} ${kind ? `<span style="color:#5B9BD5">${esc(kind)}</span> ` : ''}natijalari Fan o‘qituvchisi: ${esc(teacher)}`;
 
@@ -827,26 +827,21 @@ function generateExcelTableInner() {
     html += `<tr><td></td><td colspan="4" style="${FONT}font-size:13pt;">O‘.I.B.D.O‘ :${esc(deputy)}</td></tr>`;
     html += `<tr><td></td><td colspan="4" style="${FONT}font-size:13pt;">Fan o\`qituvchisi: ${esc(teacher)}</td></tr>`;
     html += `</table>`;
-    // Natijani sahifaga chiqarish
-    const target = document.getElementById('generatedResultTable');
-    if (target) {
-        target.innerHTML = target.tagName === 'TABLE'
-            ? html.replace(/^<table[^>]*>/, '').replace(/<\/table>$/, '')
-            : html;
-        // Yashirin bo'lsa ko'rsatish
-        for (let el = target; el && el !== document.body; el = el.parentElement) {
-            if (el.classList.contains('hidden')) el.classList.remove('hidden');
-            if (el.style.display === 'none') el.style.display = '';
-        }
-    }
+ // Natijani sahifaga chiqarish
+    const tableHtml = html.replace(/^<table[^>]*>/, '<table id="generatedResultTable" style="border-collapse:collapse">');
+    document.getElementById('excelTableRender').innerHTML = tableHtml;
+    document.getElementById('excelPreviewCard').classList.remove('hidden');
 
-    // "Excel (.xls) yuklab olish" havolasini sozlash
-    const fileHtml = '\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>' + html + '</body></html>';
-    const url = URL.createObjectURL(new Blob([fileHtml], { type: 'application/vnd.ms-excel;charset=utf-8' }));
-    const link = [...document.querySelectorAll('a')].find(a => a.textContent.includes('.xls'));
-    if (link) {
-        link.href = url;
-        link.download = (fan || 'Excel') + '.xls';
+    const fileHtml = '\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"></head><body>' + tableHtml + '</body></html>';
+    const uri = 'data:application/vnd.ms-excel;charset=utf-8,' + encodeURIComponent(fileHtml);
+    const link = document.getElementById('downloadExcelLink');
+    link.href = uri;
+    link.download = ((sinf || 'Sinf') + '_' + (fan || 'Excel') + '_' + currentWorkType + '.xls').replace(/\s+/g, '_');
+
+    const email = getCurrentEmail(), users = getUsers();
+    if (email && users[email]) {
+        users[email].excelHistory.unshift({ date: new Date().toLocaleString('uz-UZ'), title: ${sinf} — ${fan} (${chorak}), studentsCount: excelStudents.length, dataUri: uri, fileName: link.download });
+        saveUsers(users);
     }
 }
 
