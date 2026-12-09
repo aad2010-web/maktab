@@ -840,7 +840,7 @@ function generateExcelTableInner() {
 
     const email = getCurrentEmail(), users = getUsers();
     if (email && users[email]) {
-        users[email].excelHistory.unshift({ date: new Date().toLocaleString('uz-UZ'), title: ${sinf} — ${fan} (${chorak}), studentsCount: excelStudents.length, dataUri: uri, fileName: link.download });
+      users[email].excelHistory.unshift({ date: new Date().toLocaleString('uz-UZ'), title: sinf + ' — ' + fan + ' (' + chorak + ')', studentsCount: excelStudents.length, dataUri: uri, fileName: link.download });
         saveUsers(users);
     }
 }
